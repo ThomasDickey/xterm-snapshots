@@ -1,4 +1,4 @@
-/* $XTermId: wcwidth.c,v 1.99 2026/10/07 23:48:21 tom Exp $ */
+/* $XTermId: wcwidth.c,v 1.100 2026/10/18 22:58:03 tom Exp $ */
 
 /* $XFree86: xc/programs/xterm/wcwidth.c,v 1.9 2006/06/19 00:36:52 dickey Exp $ */
 
@@ -1119,7 +1119,7 @@ do_table(long *totals, int pass, const struct interval table[], int length, cons
 	    first = table[n].first;
 	if (last < table[n].last)
 	    last = table[n].last;
-	amount += table[n].last + 1 - table[n].first;
+	amount += (long) (table[n].last + 1 - table[n].first);
     }
     if (pass) {
 	printf("   [ %8lu, %8lu ]  ", first, last);

@@ -1,4 +1,4 @@
-/* $XTermId: ptydata.c,v 1.173 2026/10/11 09:55:15 tom Exp $ */
+/* $XTermId: ptydata.c,v 1.174 2026/10/19 07:53:49 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -246,7 +246,7 @@ decodeUtf8(const TScreen *screen, PtyData *data)
 #endif
 
 int
-readPtyData(XtermWidget xw, PtySelect * select_mask, PtyData *data)
+readPtyData(XtermWidget xw, const PtySelect * select_mask, PtyData *data)
 {
     const TScreen *screen = TScreenOf(xw);
     int size = 0;

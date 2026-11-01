@@ -1,4 +1,4 @@
-/* $XTermId: main.h,v 1.93 2026/07/27 00:09:30 tom Exp $ */
+/* $XTermId: main.h,v 1.94 2026/10/30 08:22:08 tom Exp $ */
 
 /*
  * Copyright 2000-2025,2026 by Thomas E. Dickey
@@ -252,6 +252,10 @@
 
 #ifndef DEF_LIMIT_RESPONSE
 #define DEF_LIMIT_RESPONSE	1024
+#endif
+
+#ifndef DEF_MARGIN_OPTS
+#define DEF_MARGIN_OPTS		7
 #endif
 
 #ifndef DEF_SAVE_LINES

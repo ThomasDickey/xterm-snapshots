@@ -1,4 +1,4 @@
-/* $XTermId: util.c,v 1.1032 2026/10/11 10:53:38 tom Exp $ */
+/* $XTermId: util.c,v 1.1033 2026/10/19 07:56:05 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -785,7 +785,6 @@ ClearUndrawn(XtermWidget xw, int first, int last, int left, int right)
     int state = 0;
     int prefix = -1;
     int suffix = -1;
-    CLineData *ld;
 
     TRACE(("ClearUndrawn %d.%d to %d.%d\n",
 	   row_lo, col_lo,
@@ -793,6 +792,7 @@ ClearUndrawn(XtermWidget xw, int first, int last, int left, int right)
     TRACE((" top/bottom: %d %d\n", first, last));
     TRACE((" left/right: %d %d\n", left, right));
     for (row = first; row <= last; ++row) {
+	CLineData *ld;
 
 	if ((ld = getLineData(screen, row)) != NULL) {
 	    int col;
@@ -2541,7 +2541,7 @@ do_extra_scroll(XtermWidget xw, Bool trimmed)
 void
 do_cd_xtra_scroll(XtermWidget xw, int param)
 {
-    TScreen *screen = TScreenOf(xw);
+    const TScreen *screen = TScreenOf(xw);
 
     TRACE(("do_cd_xtra_scroll param %d, @%d,%d vs %d,%d\n", param,
 	   screen->cur_row,

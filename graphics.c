@@ -1,4 +1,4 @@
-/* $XTermId: graphics.c,v 1.142 2026/10/11 10:00:04 tom Exp $ */
+/* $XTermId: graphics.c,v 1.143 2026/10/18 23:51:42 tom Exp $ */
 
 /*
  * Copyright 2013-2025,2026 by Thomas E. Dickey
@@ -1299,7 +1299,7 @@ clip_area(int *orig_x, int *orig_y, int *orig_w, int *orig_h,
 }
 
 static Bool
-GetGraphicsOrder(TScreen *screen,
+GetGraphicsOrder(const TScreen *screen,
 		 int skip_clean,
 		 Graphic *ordered_graphics[MAX_GRAPHICS],
 		 unsigned *resultp)

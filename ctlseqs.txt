@@ -21,7 +21,7 @@
                              Thomas Dickey
                       XFree86 Project (1996-2006)
                     invisible-island.net (2006-2026)
-               updated for XTerm Patch #411 (2026/08/23)
+               updated for XTerm Patch #411 (2026/11/01)
 
 
 
@@ -842,6 +842,22 @@ CSI Ps d  Line Position Absolute  [row] (default = [1,column]) (VPA).
 
 CSI Ps e  Line Position Relative  [rows] (default = [row+1,column])
           (VPR).
+
+CSI > Pm ; Pm e
+CSI > e
+          Set/reset options for margins (XTMARGINS), xterm.  A missing
+          parameter sets the options to the resource marginOptions.  An
+          explicit zero disables options; other options are OR'd.
+            Pp = 0  -> disable all options
+            Pp = 1  -> carriage return to left margin rather than column
+          one.
+            Pp = 2  -> carriage return to column one when past right
+          margin.
+            Pp = 4  -> left/right margin checks independent of
+          top/bottom margins.
+
+CSI ? e   Report state of XTMARGINS, xterm.  Response is an XTMARGINS
+          control.
 
 CSI Ps ; Ps f
           Horizontal and Vertical Position [row;column] (default =

@@ -1,4 +1,4 @@
-/* $XTermId: scrollbar.c,v 1.224 2026/07/14 08:23:58 tom Exp $ */
+/* $XTermId: scrollbar.c,v 1.225 2026/10/19 08:11:57 tom Exp $ */
 
 /*
  * Copyright 2000-2024,2026 by Thomas E. Dickey
@@ -703,7 +703,7 @@ CompareWidths(const char *a, const char *b, int *modifier)
 }
 
 static long
-params_to_pixels(TScreen *screen, String *params, Cardinal n)
+params_to_pixels(TScreen *screen, const String *params, Cardinal n)
 {
     int mult = 1;
     const char *s;
@@ -738,7 +738,7 @@ params_to_pixels(TScreen *screen, String *params, Cardinal n)
 }
 
 static long
-AmountToScroll(Widget w, String *params, Cardinal nparams)
+AmountToScroll(Widget w, const String *params, Cardinal nparams)
 {
     long result = 0;
     XtermWidget xw;
@@ -801,11 +801,11 @@ HandleScrollTo(
 	int value;
 	int to_top = (screen->topline - screen->savedlines);
 	if (!x_strcasecmp(params[0], "begin")) {
-	    amount = to_top * FontHeight(screen);
+	    amount = (long) (to_top * FontHeight(screen));
 	} else if (!x_strcasecmp(params[0], "end")) {
-	    amount = -to_top * FontHeight(screen);
+	    amount = (long) (-to_top * FontHeight(screen));
 	} else if ((value = atoi(params[0])) >= 0) {
-	    amount = (value + to_top) * FontHeight(screen);
+	    amount = (long) ((value + to_top) * FontHeight(screen));
 	} else {
 	    amount = 0;
 	}

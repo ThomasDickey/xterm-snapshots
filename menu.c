@@ -1,4 +1,4 @@
-/* $XTermId: menu.c,v 1.390 2026/10/11 09:54:06 tom Exp $ */
+/* $XTermId: menu.c,v 1.391 2026/10/19 07:52:46 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -1774,7 +1774,7 @@ do_vtfont(Widget gw GCC_UNUSED,
 	  XtPointer data GCC_UNUSED)
 {
     XtermWidget xw = term;
-    char *entryname = (char *) closure;
+    const char *entryname = (char *) closure;
     int i;
 
     TRACE(("do_vtfont(%s)\n", entryname));

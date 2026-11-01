@@ -1,4 +1,4 @@
-/* $XTermId: ptyx.h,v 1.1174 2026/10/07 19:06:37 tom Exp $ */
+/* $XTermId: ptyx.h,v 1.1176 2026/11/01 15:09:02 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -2600,6 +2600,8 @@ typedef struct {
 	int		cur_decsace;	/* parameter for DECSACE	*/
 	int		checksum_ext;	/* extensions for DECRQCRA	*/
 	int		checksum_ext0;	/* initial checksumExtension	*/
+	int		margin_opts;	/* left/right margin options	*/
+	int		margin_opts0;	/* initial margin options	*/
 #endif
 #if OPT_WIDE_CHARS
 	Boolean		wide_chars;	/* true when 16-bit chars	*/

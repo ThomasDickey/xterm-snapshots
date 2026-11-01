@@ -1,4 +1,4 @@
-/* $XTermId: input.c,v 1.391 2026/10/11 09:53:28 tom Exp $ */
+/* $XTermId: input.c,v 1.392 2026/10/19 07:52:07 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -646,7 +646,7 @@ ModifyOtherKeys(XtermWidget xw,
 		KEY_DATA * kd,
 		unsigned modify_parm)
 {
-    TKeyboard *keyboard = &(xw->keyboard);
+    const TKeyboard *keyboard = &(xw->keyboard);
     Bool result = False;
 
     /*
@@ -994,7 +994,7 @@ Input(XtermWidget xw,
     const Char *string;
 
     TKeyboard *keyboard = &(xw->keyboard);
-    TScreen *screen = TScreenOf(xw);
+    const TScreen *screen = TScreenOf(xw);
 
     int j;
     int key = False;

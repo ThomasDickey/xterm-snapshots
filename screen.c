@@ -1,4 +1,4 @@
-/* $XTermId: screen.c,v 1.682 2026/10/07 08:28:28 tom Exp $ */
+/* $XTermId: screen.c,v 1.683 2026/11/01 22:27:00 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -2183,14 +2183,16 @@ allocLineData(TScreen *screen, LineData *source)
 	ALLOC_IT(charData);
 #endif
 #if OPT_WIDE_CHARS
+#if OPT_DEC_RECTOPS
 	ALLOC_IT(charSets);
+#endif
 	if_OPT_WIDE_CHARS(screen, {
 	    size_t off;
 	    for_each_combData(off, source) {
 		ALLOC_IT(combData[off]);
 	    }
 	});
-#endif
+#endif /* OPT_WIDE_CHARS */
     }
     return result;
 }

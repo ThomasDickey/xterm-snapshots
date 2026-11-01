@@ -1,5 +1,5 @@
 .\"#! troff -ms $1		-*- Nroff -*-
-.\" $XTermId: ctlseqs.ms,v 1.748 2026/08/23 23:04:10 tom Exp $
+.\" $XTermId: ctlseqs.ms,v 1.752 2026/11/01 20:20:25 tom Exp $
 .\" ---------------------------------------------------------------------------
 .\" Copyright 1996-2025,2026 by Thomas E. Dickey
 .\" Copyright 1991, 1994 X Consortium
@@ -41,7 +41,7 @@
 .ds XT XTerm
 .ds xt xterm
 .ds LF Patch #411
-.ds RF 2026/08/23
+.ds RF 2026/11/01
 .\"
 .if n .pl 9999v		\" no page breaks in nroff
 .ND
@@ -1416,6 +1416,23 @@ Line Position Absolute  [row] (default = [1,column]) (VPA).
 .iP
 .IP \\*(Cs\\*(Ps\\*s\\*e
 Line Position Relative  [rows] (default = [row+1,column]) (VPR).
+.
+.iP
+.IP \\*(Cs\\*>\\*(Pm\\*s\\*;\*(Pm\\*s\\*e
+.IP \\*(Cs\\*>\\*e
+.br
+Set/reset options for margins (XTMARGINS), \*(xt.
+A missing parameter sets the options to the resource \fBmarginOptions\fP.
+An explicit zero disables options; other options are OR'd.
+  \*(Pp = \*0 \(-> disable all options
+  \*(Pp = \*1 \(-> carriage return to left margin rather than column one.
+  \*(Pp = \*2 \(-> carriage return to column one when past right margin.
+  \*(Pp = \*4 \(-> left/right margin checks independent of top/bottom margins.
+.
+.iP
+.IP \\*(Cs\\*?\\*e
+Report state of XTMARGINS, \*(xt.
+Response is an XTMARGINS control.
 .
 .iP
 .IP \\*(Cs\\*(Ps\\*s\\*;\\*(Ps\\*s\\*f

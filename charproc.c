@@ -1,4 +1,4 @@
-/* $XTermId: charproc.c,v 1.2134 2026/10/11 09:53:12 tom Exp $ */
+/* $XTermId: charproc.c,v 1.2144 2026/11/01 22:47:27 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -612,6 +612,7 @@ static XtResource xterm_resources[] =
 
 #if OPT_DEC_RECTOPS
     Ires(XtNchecksumExtension, XtCChecksumExtension, screen.checksum_ext0, csDEC),
+    Ires(XtNmarginOptions, XtCMarginOptions, screen.margin_opts, DEF_MARGIN_OPTS),
 #endif
 
 #if OPT_HIGHLIGHT_COLOR
@@ -2892,7 +2893,7 @@ show_writable_status(XtermWidget xw)
 static void
 resize_status_line(XtermWidget xw)
 {
-    TScreen *screen = TScreenOf(xw);
+    const TScreen *screen = TScreenOf(xw);
     XtGravity savedGravity = xw->misc.resizeGravity;
 
     TRACE_SL(screen->status_type
@@ -6315,6 +6316,46 @@ doparsing(XtermWidget xw, unsigned c, struct ParseState *sp)
 		xw->keyboard.shift_escape = value;
 	    ResetState(sp);
 	    break;
+
+#if OPT_DEC_RECTOPS
+	case CASE_XTERM_MARGINS:	/* XTMARGINS */
+	    TRACE(("CASE_XTERM_MARGINS\n"));
+	    if (screen->vtXX_level >= 4) {
+		if (nparam <= 0) {
+		    screen->margin_opts = screen->margin_opts0;
+		} else {
+		    for (count = 0; count < nparam; ++count) {
+			value = use_default_value(count, screen->margin_opts0);
+			if (value)
+			    screen->margin_opts |= value;
+			else
+			    screen->margin_opts = 0;
+		    }
+		}
+		TRACE(("...margin_opts: %d\n", screen->margin_opts));
+	    }
+	    ResetState(sp);
+	    break;
+
+	case CASE_XTERM_REPORT_MARGINS:	/* XTMARGINS */
+	    if (screen->vtXX_level >= 4) {
+		if (nparam == 1 && GetParam(0) == DEFAULT) {
+		    init_reply(ANSI_CSI);
+		    reply.a_pintro = '>';
+		    reply.a_param[0] = 0;
+		    if (screen->margin_opts) {
+			reply.a_nparam = 2;
+			reply.a_param[1] = (ParmType) screen->margin_opts;
+		    } else {
+			reply.a_nparam = 1;
+		    }
+		    reply.a_final = 'e';
+		    unparseseq(xw, &reply);
+		}
+	    }
+	    ResetState(sp);
+	    break;
+#endif
 
 #if OPT_MOD_FKEYS
 	case CASE_SET_FMT_KEYS:
@@ -10663,7 +10704,7 @@ static const struct {
 #undef DATA
 
 void
-unparse_disallowed_ops(XtermWidget xw, char *value)
+unparse_disallowed_ops(XtermWidget xw, const char *value)
 {
     TScreen *screen = TScreenOf(xw);
     Cardinal j, k, jk;
@@ -10699,7 +10740,7 @@ unparse_disallowed_ops(XtermWidget xw, char *value)
 }
 
 void
-unparse_allowable_ops(XtermWidget xw, char *value)
+unparse_allowable_ops(XtermWidget xw, const char *value)
 {
     Cardinal j, k;
     char delim = ';';
@@ -11388,6 +11429,8 @@ VTInitialize(Widget wrequest,
 #if OPT_DEC_RECTOPS
     init_Ires(screen.checksum_ext0);
     screen->checksum_ext = screen->checksum_ext0;
+    init_Ires(screen.margin_opts0);
+    screen->margin_opts = screen->margin_opts0;
 #endif
 
 #if OPT_ISO_COLORS
@@ -14973,7 +15016,7 @@ set_cursor_gcs(XtermWidget xw)
      */
 
     TRACE(("set_cursor_gcs cc=%#lx, fg=%#lx, bg=%#lx\n", cc, fg, bg));
-    if (win != NULL && (cc != bg)) {
+    if (cc != bg) {
 	Pixel xx = ((fg == cc) ? bg : cc);
 
 	/* set the fonts to the current one */

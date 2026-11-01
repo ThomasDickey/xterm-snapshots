@@ -1,4 +1,4 @@
-/* $XTermId: fontutils.c,v 1.801 2026/10/11 09:53:12 tom Exp $ */
+/* $XTermId: fontutils.c,v 1.802 2026/10/19 08:02:49 tom Exp $ */
 
 /*
  * Copyright 1998-2025,2026 by Thomas E. Dickey
@@ -201,7 +201,7 @@ set_font_height(const TScreen *screen, VTwin *win, int height)
 }
 
 static void
-set_font_width(TScreen *screen, VTwin *win, int width)
+set_font_width(const TScreen *screen, VTwin *win, int width)
 {
     (void) screen;
     SetFontWidth(screen, win, width);
@@ -669,7 +669,7 @@ xtermSpecialFont(XTermDraw * params)
     static char old_spacing[80];
     static FontNameProperties old_props;
 #endif
-    FontNameProperties *props;
+    const FontNameProperties *props;
     char *result = NULL;
     const char *weight;
     int pixel_size;
@@ -1197,7 +1197,7 @@ xtermFreeFontInfo(XTermFonts * target)
 
 #if OPT_REPORT_FONTS
 static void
-reportXCharStruct(const char *tag, XCharStruct * cs)
+reportXCharStruct(const char *tag, const XCharStruct * cs)
 {
     ReportFonts("\t\t%s:\n", tag);
     ReportFonts("\t\t\tlbearing: %d\n", cs->lbearing);
@@ -1220,7 +1220,7 @@ fillXCharStruct(XCharStruct * cs, short value)
 /* if the per-character data differs from the summary, that is a problem */
 static void
 compareXCharStruct(const char *tag,
-		   XCharStruct * actual,
+		   const XCharStruct * actual,
 		   const XCharStruct * expect)
 {
 #define CompareXCharStruct(field) \
@@ -2110,7 +2110,7 @@ xtermLoadItalics(XtermWidget xw)
 	xtermCopyFontLists(xw, &target.fonts.x11, &source.fonts.x11)
 
 static void
-xtermCopyVTFontNames(VTFontNames * target, VTFontNames * source)
+xtermCopyVTFontNames(VTFontNames * target, const VTFontNames * source)
 {
 #define COPY_IT(name,field) \
     TRACE((".. "#name" = %s\n", NonNull(source->field))); \
@@ -2917,7 +2917,7 @@ reportXftFonts(XtermWidget xw,
 						+ 1 - missing));
 
 	if (XftNameUnparse(match, buffer, (int) sizeof(buffer))) {
-	    char *target;
+	    const char *target;
 	    char *source = buffer;
 	    while ((target = strtok(source, ":")) != NULL) {
 		ReportFonts("\t%s\n", target);
@@ -3286,7 +3286,7 @@ setRenderFontsize(XtermWidget xw, VTwin *win, XTermXftFonts *data, const char *t
 {
     XftFont *font = XftFp(data);
     if (font != NULL) {
-	TScreen *screen = TScreenOf(xw);
+	const TScreen *screen = TScreenOf(xw);
 	int width, height, ascent, descent;
 #ifdef DEBUG_XFT
 	int n;

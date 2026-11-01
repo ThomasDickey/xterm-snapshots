@@ -1,4 +1,4 @@
-/* $XTermId: xterm.h,v 1.998 2026/10/11 10:02:16 tom Exp $ */
+/* $XTermId: xterm.h,v 1.1001 2026/10/25 17:52:38 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -587,6 +587,7 @@ extern char **environ;
 #define XtNlogging		"logging"
 #define XtNloginShell		"loginShell"
 #define XtNmarginBell		"marginBell"
+#define XtNmarginOptions	"marginOptions"
 #define XtNmaxBufSize		"maxBufSize"
 #define XtNmaxGraphicSize	"maxGraphicSize"
 #define XtNmaxStringParse	"maxStringParse"
@@ -861,6 +862,7 @@ extern char **environ;
 #define XtCLogging		"Logging"
 #define XtCLoginShell		"LoginShell"
 #define XtCMarginBell		"MarginBell"
+#define XtCMarginOptions	"MarginOptions"
 #define XtCMaxBufSize		"MaxBufSize"
 #define XtCMaxGraphicSize	"MaxGraphicSize"
 #define XtCMaxStringParse	"MaxStringParse"
@@ -1262,8 +1264,8 @@ extern void setExtendedColors (XtermWidget /* xw */);
 #endif
 
 #if OPT_QUERY_ALLOW
-extern void unparse_disallowed_ops (XtermWidget /* xw */, char * /* value */);
-extern void unparse_allowable_ops (XtermWidget /* xw */, char * /* value */);
+extern void unparse_disallowed_ops (XtermWidget /* xw */, const char * /* value */);
+extern void unparse_allowable_ops (XtermWidget /* xw */, const char * /* value */);
 #endif
 
 #ifdef NO_LEAKS
@@ -1584,7 +1586,7 @@ extern void FlushLog (XtermWidget /* xw */);
 
 /* print.c */
 extern Bool xtermHasPrinter (XtermWidget /* xw */);
-extern PrinterFlags *getPrinterFlags (XtermWidget /* xw */, String * /* params */, Cardinal * /* param_count */);
+extern PrinterFlags *getPrinterFlags (XtermWidget /* xw */, const String * /* params */, const Cardinal * /* param_count */);
 extern int xtermPrinterControl (XtermWidget /* xw */, int /* chr */);
 extern void setPrinterControlMode (XtermWidget /* xw */, int /* mode */);
 extern void xtermAutoPrint (XtermWidget /* xw */, unsigned /* chr */);
@@ -1606,7 +1608,7 @@ extern void xtermDumpSvg (XtermWidget /* xw */);
 #define PtySelect fd_set
 
 extern Bool decodeUtf8 (const TScreen * /* screen */, PtyData * /* data */);
-extern int readPtyData (XtermWidget /* xw */, PtySelect * /* select_mask */, PtyData * /* data */);
+extern int readPtyData (XtermWidget /* xw */, const PtySelect * /* select_mask */, PtyData * /* data */);
 extern void fillPtyData (XtermWidget /* xw */, PtyData * /* data */, const char * /* value */, size_t /* length */);
 extern void initPtyData (PtyData ** /* data */);
 extern void trimPtyData (XtermWidget /* xw */, PtyData * /* data */);

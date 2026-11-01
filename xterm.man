@@ -1,5 +1,5 @@
 '\" t
-.\" $XTermId: xterm.man,v 1.948 2026/08/09 20:18:39 tom Exp $
+.\" $XTermId: xterm.man,v 1.952 2026/11/01 21:52:48 tom Exp $
 .\" ---------------------------------------------------------------------------
 .\" Copyright 1996-2025,2026 by Thomas E. Dickey
 .\" Copyright 1989  X Consortium
@@ -4451,6 +4451,24 @@ Specifies whether or not the bell should be rung when the user types near the
 right margin.
 The default is \*(``false\*(''.
 .TP 8
+.B "marginOptions\fP (class\fB MarginOptions\fP)"
+Specifies features of \fI\*n\fP's support for left/right margins which differ
+from VT420's:
+.RS
+.TP 5
+0
+disable all options (other values are OR'ed)
+.TP 5
+1
+carriage returns to left margin rather than column one.
+.TP 5
+2
+carriage returns to column one when past right margin.
+.TP 5
+4
+left/right margin checks are done independently of top/bottom margins.
+.RE
+.TP 8
 .B "maxGraphicSize\fP (class\fB MaxGraphicSize\fP)"
 If \fI\*n\fR is configured to support ReGIS or SIXEL graphics,
 this resource controls the maximum size of a graph which can be displayed.
@@ -6172,6 +6190,10 @@ It is enabled only if \fI\*n\fP
 was started with the command line option +ai or the \fBactiveIcon\fP
 resource is set to \*(``true\*(''.
 .TP 8
+.B "brokenCopyArea\fP (class\fB SmeBSB\fP)"
+This entry toggles a workaround for removal of hardware acceleration
+from recent X servers.
+.TP 8
 .B "softreset\fP (class\fB SmeBSB\fP)"
 This entry invokes the \fBsoft\-reset()\fP action.
 .TP 8
@@ -7262,17 +7284,20 @@ Reset key-format and key-modifier modes to the values set by resources,
 i.e.,
 .sp
 .RS 8
+.na
 .BR formatCursorKeys ,
 .BR formatFunctionKeys ,
 .BR formatKeypadKeys ,
 .BR formatModifierKeys ,
 .BR formatOtherKeys ", and"
 .BR formatSpecialKeys .
+.ad
 .RE
 .IP
 as well as
 .sp
 .RS 8
+.na
 .BR modifyCursorKeys ,
 .BR modifyFunctionKeys ,
 .BR modifyKeyboard ,
@@ -7280,6 +7305,7 @@ as well as
 .BR modifyModifierKeys ,
 .BR modifyOtherKeys ", and"
 .BR modifySpecialKeys .
+.ad
 .RE
 .bP
 Reset origin mode (DECOM).
