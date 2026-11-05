@@ -30,7 +30,7 @@
  * sale, use or other dealings in this Software without prior written        *
  * authorization.                                                            *
  *****************************************************************************
-  $XTermId: xterm.log.html,v 1.2802 2026/11/01 20:56:19 tom Exp $
+  $XTermId: xterm.log.html,v 1.2803 2026/11/05 00:46:02 tom Exp $
   -->
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN">
 <html>
@@ -1107,6 +1107,10 @@
   <h1><a name="xterm_dev" id="xterm_dev">Development</a></h1>
 
   <ul>
+    <li>fix a regression in <a href="#xterm_411">patch #411</a> in
+    which selecting text interfered with repainting the screen
+    after deleting a line (report/testcase by Jan Engelhardt).</li>
+
     <li>add resource <tt>marginOptions</tt> and control sequence to
     allow applications to enable/disable differences in xterm's
     carriage-return behavior with left/right margins to more

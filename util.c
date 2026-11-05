@@ -1,4 +1,4 @@
-/* $XTermId: util.c,v 1.1033 2026/10/19 07:56:05 tom Exp $ */
+/* $XTermId: util.c,v 1.1034 2026/11/04 01:38:58 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -1767,7 +1767,7 @@ DeleteLine(XtermWidget xw, int amount, Bool canSave)
     if (screen->cursor_state)
 	HideCursor(xw);
 
-    if (ScrnHaveSelection(screen)) {
+    if (ScrnHaveSelection(screen) && !screen->keepSelection) {
 	for (i = 0; i < amount; ++i) {
 	    if (screen->cur_row + i >= screen->startH.row
 		&& screen->cur_row + i <= screen->endH.row) {
@@ -1937,7 +1937,7 @@ InsertChar(XtermWidget xw, unsigned amount)
 	 * of it with blanks.  Do similar repair for the text which will
 	 * be shifted into the right-margin.
 	 */
-#define RepairInsertChar() ClearInLine2(xw, 0, screen->cur_row, kl, (unsigned) (kr - kl + 1));
+#define RepairInsertChar() ClearInLine(xw, screen->cur_row, kl, (unsigned) (kr - kl + 1));
 	if_OPT_WIDE_CHARS(screen, {
 	    int kl;
 	    int kr = screen->cur_col;
