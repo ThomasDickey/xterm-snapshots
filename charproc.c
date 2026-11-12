@@ -1,4 +1,4 @@
-/* $XTermId: charproc.c,v 1.2144 2026/11/01 22:47:27 tom Exp $ */
+/* $XTermId: charproc.c,v 1.2145 2026/11/11 21:17:00 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -582,6 +582,7 @@ static XtResource xterm_resources[] =
     Bres(XtNforceBoxChars, XtCForceBoxChars, screen.force_box_chars, False),
     Bres(XtNforcePackedFont, XtCForcePackedFont, screen.force_packed, True),
     Bres(XtNassumeAllChars, XtCAssumeAllChars, screen.assume_all_chars, True),
+    Ires(XtNlineWidth, XtCLineWidth, screen.line_width, 0),
 #endif
 #if OPT_BOX_CHARS || OPT_WIDE_CHARS
     Bres(XtNshowMissingGlyphs, XtCShowMissingGlyphs, screen.force_all_chars, True),
@@ -10956,6 +10957,7 @@ VTInitialize(Widget wrequest,
     init_Bres(screen.force_box_chars);
     init_Bres(screen.force_packed);
     init_Bres(screen.assume_all_chars);
+    init_Ires(screen.line_width);
 #endif
 #if OPT_BOX_CHARS || OPT_WIDE_CHARS
     init_Bres(screen.force_all_chars);

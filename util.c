@@ -1,4 +1,4 @@
-/* $XTermId: util.c,v 1.1034 2026/11/04 01:38:58 tom Exp $ */
+/* $XTermId: util.c,v 1.1042 2026/11/12 21:19:20 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -4096,6 +4096,7 @@ drawClippedXftString(XTermDraw * params,
 #define ANY_ATR_UNDERLINE UNDERLINE
 #endif
 
+#if OPT_WIDE_ATTRS || OPT_BOX_CHARS
 static void
 drawUnderline(XtermWidget xw,
 	      GC gc,
@@ -4103,41 +4104,64 @@ drawUnderline(XtermWidget xw,
 	      unsigned underline_len,
 	      int font_width,
 	      int x,
-	      int y,
-	      Bool did_ul)
+	      int y)
 {
     TScreen *screen = TScreenOf(xw);
+    int repeat = 0;
+    int limits = FontDescent(screen);
+    int length = x + (int) underline_len * font_width - 1;
+    int thick = LineThickness(screen, attr_flags);
+    int skip = 0;
 
-    if (screen->underline && !did_ul) {
-	int repeat = 0;
-	int descent = FontDescent(screen);
-	int length = x + (int) underline_len * font_width - 1;
+    setXtermLineAttributes(screen->display, gc, thick, LineSolid);
 
 #if OPT_WIDE_ATTRS
-	if ((attr_flags & ATR_STRIKEOUT)) {
-	    int where = y - ((3 * FontAscent(screen)) / 8);
-	    XDrawLine(screen->display, VDrawable(screen), gc,
-		      x, where,
-		      length,
-		      where);
-	}
-	if ((attr_flags & ATR_DBL_UNDER)) {
-	    repeat = 2;
-	} else
-#endif
-	if ((attr_flags & UNDERLINE)) {
-	    repeat = 1;
-	}
-	while (repeat-- > 0) {
-	    if (descent-- > 1)
-		y++;
-	    XDrawLine(screen->display, VDrawable(screen), gc,
-		      x, y,
-		      length,
-		      y);
-	}
+    if ((attr_flags & ATR_STRIKEOUT)) {
+	int where = y - ((3 * FontAscent(screen)) / 8);
+	XDrawLine(screen->display, VDrawable(screen), gc,
+		  x, where,
+		  length,
+		  where);
     }
+    if ((attr_flags & ATR_DBL_UNDER)) {
+	repeat = 2;
+    } else
+#endif
+    if ((attr_flags & UNDERLINE)) {
+	repeat = 1;
+    }
+    /*
+     * The default line width '0' is one pixel width anyway.
+     */
+    if (thick <= 0)
+	thick = 1;
+    /*
+     * We'd like to skip before the underline to avoid overwriting the baseline
+     * of the text with the line (which makes text hard to read).
+     *
+     * If we are drawing a double underline, that would look nicer if there was
+     * a skip between the lines.
+     *
+     * We are limited by the 'descent' value, which is not very big unless the
+     * font is huge.
+     *
+     * Anything which does not fit will be clipped.
+     */
+    if (limits > (repeat * thick)) {
+	limits--;
+	y++;
+	skip = (limits > (repeat * thick)) ? 1 : 0;
+    }
+    while (repeat-- > 0) {
+	XDrawLine(screen->display, VDrawable(screen), gc,
+		  x, y,
+		  length,
+		  y);
+	y += thick + skip;
+    }
+    resetXtermLineAttributes(screen->display, gc);
 }
+#endif /* OPT_WIDE_ATTRS || OPT_BOX_CHARS */
 
 #if OPT_WIDE_ATTRS
 /*
@@ -4443,18 +4467,133 @@ xtermPartString(TScreen *screen, unsigned flags, GC gc, int x, int y, int length
 }
 
 static void
-xtermDrawString(TScreen *screen, unsigned flags, GC gc, int x, int y, int length)
+xtermDrawString(TScreen *screen,
+		unsigned flags,
+		IChar only,
+		GC gc, int x, int y, int length)
 {
-    const IChar *mapped = BfBuf(IChar);
     Char *buffer1 = BfBuf(Char);
+    IChar *mapped = BfBuf(IChar);
 
     int dst;
 
+    if (only) {
+	for (dst = 0; dst < length; ++dst)
+	    mapped[dst] = only;
+    }
     for (dst = 0; dst < length; ++dst)
 	buffer1[dst] = (Char) LO_BYTE(mapped[dst]);
 
     xtermPartString(screen, flags, gc, x, y, length);
 }
+
+static void
+drawUnderX11(XTermDraw * params,
+	     XTermFonts * curFont GCC_UNUSED,
+	     GC gc,
+	     unsigned attr_flags,
+	     unsigned underline_len,
+	     int font_width GCC_UNUSED,
+	     int x,
+	     int y)
+{
+    TScreen *screen = TScreenOf(params->xw);
+    IChar myCode = '_';
+
+#if OPT_WIDE_ATTRS
+    if (attr_flags & ATR_STRIKEOUT) {
+	drawUnderline(params->xw, gc,
+		      ATR_STRIKEOUT,
+		      underline_len,
+		      font_width,
+		      x, y);
+    }
+#if OPT_WIDE_CHARS
+    if ((attr_flags & ATR_DBL_UNDER)) {
+	myCode = UCS_UNDER2;
+	if (IsXtermMissingChar(screen, myCode, curFont)) {
+	    drawUnderline(params->xw, gc,
+			  attr_flags,
+			  underline_len,
+			  font_width,
+			  x, y);
+	} else {
+	    IChar *mapped = BfBuf(IChar);
+	    XChar2b *buffer2 = BfBuf(XChar2b);
+	    unsigned dst;
+
+	    for (dst = 0; dst < underline_len; ++dst) {
+		mapped[dst] = myCode;
+		UCS2SBUF(myCode);
+	    }
+	    xtermPartString16(screen, attr_flags | NOBACKGROUND, gc,
+			      x, y, (int) underline_len);
+	}
+	return;
+    }
+#endif /* OPT_WIDE_CHARS */
+#endif /* OPT_WIDE_ATTRS */
+    xtermDrawString(screen, attr_flags | NOBACKGROUND, myCode, gc, x, y,
+		    (int) underline_len);
+}
+
+#if OPT_RENDERFONT
+static void
+drawUnderXft(XTermDraw * params,
+	     GC gc,
+	     unsigned attr_flags,
+	     unsigned underline_len,
+	     int x,
+	     int y)
+{
+    TScreen *screen = TScreenOf(params->xw);
+    VTwin *currentWin = WhichVWin(screen);
+    XTermXftFonts *ndata;
+    Bool did_ul;
+    XGCValues values;
+    IChar myCode = '_';
+    IChar *text;
+    unsigned n;
+
+    ndata = getNormXftFont(params, attr_flags, &did_ul);
+#if OPT_WIDE_ATTRS
+    if (attr_flags & ATR_STRIKEOUT) {
+	drawUnderline(params->xw, gc,
+		      ATR_STRIKEOUT,
+		      underline_len,
+		      FontWidth(screen),
+		      x, y);
+    }
+#if OPT_WIDE_CHARS
+    if ((attr_flags & ATR_DBL_UNDER)) {
+	myCode = UCS_UNDER2;
+	if (xtermXftMissing(params->xw, ndata, 0, XftFp(ndata), myCode)) {
+	    drawUnderline(params->xw, gc,
+			  attr_flags,
+			  underline_len,
+			  FontWidth(screen),
+			  x, y);
+	    return;
+	}
+    }
+#endif /* OPT_WIDE_CHARS */
+#endif /* OPT_WIDE_ATTRS */
+    values.foreground = getCgsFore(params->xw, currentWin, gc);
+    text = TypeMallocN(IChar, underline_len);
+    for (n = 0; n < underline_len; ++n) {
+	text[n] = myCode;
+    }
+    drawClippedXftString(params,
+			 params->attr_flags,
+			 XftFp(ndata),
+			 getXftColor(params->xw, values.foreground),
+			 x,
+			 y,
+			 text,
+			 underline_len);
+    free(text);
+}
+#endif /* OPT_RENDERFONT */
 
 /*
  * Draws text with the specified combination of bold/underline.  The return
@@ -4934,15 +5073,26 @@ drawXtermText(const XTermDraw * params,
 	}
 #endif /* OPT_BOX_CHARS */
 
-	if (recur.attr_flags & ANY_ATR_UNDERLINE)
-	    drawUnderline(recur.xw,
-			  gc,
-			  recur.attr_flags,
-			  underline_len,
-			  FontWidth(screen),
-			  x,
-			  y + y_shift,
-			  did_ul);
+	if ((recur.attr_flags & ANY_ATR_UNDERLINE) && screen->underline && !did_ul) {
+#if OPT_BOX_CHARS
+	    if (screen->force_box_chars
+		|| screen->broken_box_chars)
+		drawUnderline(recur.xw,
+			      gc,
+			      recur.attr_flags,
+			      underline_len,
+			      FontWidth(screen),
+			      x,
+			      y + y_shift);
+	    else
+#endif
+		drawUnderXft(&recur,
+			     gc,
+			     recur.attr_flags,
+			     underline_len,
+			     x,
+			     y + y_shift);
+	}
 
 	x += (int) ncells *FontWidth(screen);
 
@@ -5404,7 +5554,7 @@ drawXtermText(const XTermDraw * params,
 	}
 #endif
 
-	xtermDrawString(screen, recur.draw_flags, gc,
+	xtermDrawString(screen, recur.draw_flags, 0, gc,
 			x, y + y_shift, (int) len);
 
 #if OPT_WIDE_ATTRS
@@ -5418,22 +5568,35 @@ drawXtermText(const XTermDraw * params,
 		beginClipping(screen, gc, font_width, (int) len);
 	    }
 	    xtermDrawString(screen, (recur.draw_flags | NOBACKGROUND),
-			    gc, x + 1, y + y_shift, (int) len);
+			    0, gc, x + 1, y + y_shift, (int) len);
 	    if (!(recur.draw_flags & (DOUBLEWFONT | DOUBLEHFONT))) {
 		endClipping(screen, gc);
 	    }
 	}
     }
 
-    if (recur.attr_flags & ANY_ATR_UNDERLINE)
-	drawUnderline(recur.xw,
-		      gc,
-		      recur.attr_flags,
-		      underline_len,
-		      font_width,
-		      x,
-		      y + y_shift,
-		      did_ul);
+    if ((recur.attr_flags & ANY_ATR_UNDERLINE) && screen->underline && !did_ul) {
+#if OPT_BOX_CHARS
+	if (screen->force_box_chars
+	    || screen->broken_box_chars)
+	    drawUnderline(recur.xw,
+			  gc,
+			  recur.attr_flags,
+			  underline_len,
+			  font_width,
+			  x,
+			  y + y_shift);
+	else
+#endif
+	    drawUnderX11(&recur,
+			 curFont,
+			 gc,
+			 recur.attr_flags,
+			 underline_len,
+			 font_width,
+			 x,
+			 y + y_shift);
+    }
 
     x += ((int) real_length) * FontWidth(screen);
     TRACE(("DrewText [%4d,%4d] @%d\n", y, x, __LINE__));

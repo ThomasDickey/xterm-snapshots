@@ -1,4 +1,4 @@
-/* $XTermId: fontutils.c,v 1.802 2026/10/19 08:02:49 tom Exp $ */
+/* $XTermId: fontutils.c,v 1.804 2026/11/06 01:43:52 tom Exp $ */
 
 /*
  * Copyright 1998-2025,2026 by Thomas E. Dickey
@@ -4307,9 +4307,7 @@ xtermDrawBoxChar(XTermDraw * params,
     setCgsBack(params->xw, cgsWin, cgsId, getCgsBack(params->xw, cgsWin, gc));
     gc2 = getCgsGC(params->xw, cgsWin, cgsId);
 
-    thick = ((params->attr_flags & BOLD)
-	     ? (Max((unsigned) screen->fnt_high / 12, 1))
-	     : (Max((unsigned) screen->fnt_high / 16, 1)));
+    thick = (unsigned) LineThickness(screen, params->attr_flags);
     setXtermLineAttributes(screen->display, gc2,
 			   thick,
 			   ((ch < XtNumber(lines))

@@ -1,4 +1,4 @@
-/* $XTermId: xterm.h,v 1.1001 2026/10/25 17:52:38 tom Exp $ */
+/* $XTermId: xterm.h,v 1.1005 2026/11/11 21:55:51 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -580,6 +580,7 @@ extern char **environ;
 #define XtNlimitFontsets	"limitFontsets"
 #define XtNlimitResize		"limitResize"
 #define XtNlimitResponse	"limitResponse"
+#define XtNlineWidth		"lineWidth"
 #define XtNlocale		"locale"
 #define XtNlocaleFilter		"localeFilter"
 #define XtNlogFile		"logFile"
@@ -855,6 +856,7 @@ extern char **environ;
 #define XtCLimitFontsets	"LimitFontsets"
 #define XtCLimitResize		"LimitResize"
 #define XtCLimitResponse	"LimitResponse"
+#define XtCLineWidth		"LineWidth"
 #define XtCLocale		"Locale"
 #define XtCLocaleFilter		"LocaleFilter"
 #define XtCLogInhibit		"LogInhibit"
@@ -1993,11 +1995,25 @@ extern void putXtermCell (const TScreen * /* screen */, int /* row */, int /* co
 			   && (sel) != (xw)->dft_background)
 #endif
 
+#if OPT_BOX_CHARS
 #define setXtermLineAttributes(dpy, gc, width, style) \
 	XSetLineAttributes(dpy, gc, (unsigned) width, style, CapProjecting, JoinMiter);
 
 #define resetXtermLineAttributes(dpy, gc) \
 	setXtermLineAttributes(dpy, gc, 0, LineSolid);
+
+#define BoldThickness(attr) \
+	(((attr) & BOLD) ? 20 : 24)
+#define LineThickness(screen,attr) \
+	(((screen)->line_width > 0) \
+	? (screen)->line_width \
+	: Max(((screen)->fnt_high + BoldThickness(attr) - 1) \
+	        / BoldThickness(attr), 1))
+#else
+#define LineThickness(screen,attr) 0
+#define setXtermLineAttributes(dpy, gc, width, style) /* nothing */
+#define resetXtermLineAttributes(dpy, gc) /* nothing */
+#endif
 
 #if OPT_WIDE_CHARS
 extern int DamagedCells(const TScreen * /* screen */, unsigned /* n */, int * /* klp */, int * /* krp */, int /* row */, int /* col */);

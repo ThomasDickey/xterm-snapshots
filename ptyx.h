@@ -1,4 +1,4 @@
-/* $XTermId: ptyx.h,v 1.1176 2026/11/01 15:09:02 tom Exp $ */
+/* $XTermId: ptyx.h,v 1.1178 2026/11/11 21:12:59 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -410,6 +410,7 @@ typedef struct {
 #define MAX_U_STRING	65535u		/* string-length */
 
 /* constants used for utf8 mode */
+#define UCS_UNDER2	0x2017		/* DOUBLE LOW LINE */
 #define UCS_VS15	0xfe0e
 #define UCS_VS16	0xfe0f
 #define UCS_REPL	0xfffd
@@ -2777,6 +2778,7 @@ typedef struct {
 	Boolean		broken_box_chars;/* true if broken boxchars	*/
 	Boolean		assume_all_chars;/* true to allow missing chars */
 	Boolean		allow_packing;	/* true to allow packed-fonts	*/
+	int		line_width;	/* nonzero increases line width */
 #endif
 #if OPT_BOX_CHARS || OPT_WIDE_CHARS
 	Boolean		force_all_chars;/* true to outline missing chars */
