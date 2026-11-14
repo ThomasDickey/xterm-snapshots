@@ -1,4 +1,4 @@
-/* $XTermId: misc.c,v 1.1137 2026/10/11 10:33:08 tom Exp $ */
+/* $XTermId: misc.c,v 1.1138 2026/11/14 18:18:03 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -4950,7 +4950,7 @@ do_dcs(XtermWidget xw, Char *dcsbuf, size_t dcslen)
 		sprintf(reply, "%d%s", code, cp);
 	    } else if (!strcmp(cp, "t")) {	/* DECSLPP */
 		sprintf(reply, "%d%s",
-			((screen->max_row > 24) ? screen->max_row : 24),
+			((screen->max_row >= 24) ? (1 + screen->max_row) : 24),
 			cp);
 		TRACE(("reply DECSLPP\n"));
 	    } else if (!strcmp(cp, "$|")) {	/* DECSCPP */
