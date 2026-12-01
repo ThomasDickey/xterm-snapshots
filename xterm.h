@@ -1,4 +1,4 @@
-/* $XTermId: xterm.h,v 1.1005 2026/11/11 21:55:51 tom Exp $ */
+/* $XTermId: xterm.h,v 1.1008 2026/12/01 20:19:53 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -544,6 +544,7 @@ extern char **environ;
 #define XtNforceXftHeight	"forceXftHeight"
 #define XtNformatCursorKeys	"formatCursorKeys"
 #define XtNformatFunctionKeys	"formatFunctionKeys"
+#define XtNformatKeyboard	"formatKeyboard"
 #define XtNformatKeypadKeys	"formatKeypadKeys"
 #define XtNformatModifierKeys	"formatModifierKeys"
 #define XtNformatOtherKeys	"formatOtherKeys"
@@ -825,6 +826,7 @@ extern char **environ;
 #define XtCForceXftHeight	"ForceXftHeight"
 #define XtCFormatCursorKeys	"FormatCursorKeys"
 #define XtCFormatFunctionKeys	"FormatFunctionKeys"
+#define XtCFormatKeyboard	"FormatKeyboard"
 #define XtCFormatKeypadKeys	"FormatKeypadKeys"
 #define XtCFormatModifierKeys	"FormatModifierKeys"
 #define XtCFormatOtherKeys	"FormatOtherKeys"
@@ -1212,6 +1214,7 @@ extern Bool set_cursor_gcs (XtermWidget /* xw */);
 extern char * vt100ResourceToString (XtermWidget /* xw */, const char * /* name */);
 extern int VTInit (XtermWidget /* xw */);
 extern Bool FindFontSelection (XtermWidget /* xw */, const char * /* atom_name */, Bool /* justprobe */);
+extern Bool IsGroundState (void);
 extern void HideCursor (XtermWidget /* xw */);
 extern void RestartBlinking(XtermWidget /* xw */);
 extern void ShowCursor (XtermWidget /* xw */);
@@ -1690,13 +1693,12 @@ extern void setupLineData (TScreen * /* screen */, ScrnBuf /* base */, Char * /*
 extern void xtermParseRect (XtermWidget /* xw */, int, int *, XTermRect *);
 
 #if OPT_TRACE && OPT_TRACE_FLAGS
-extern int  LineTstFlag(LineData /* ld */, int /* flag */);
-extern void LineClrFlag(LineData /* ld */, int /* flag */);
-extern void LineSetFlag(LineData /* ld */, int /* flag */);
+extern int  LineTstFlag(const LineData * /* ld */, int /* flag */);
+extern void LineClrFlag(LineData * /* ld */, int /* flag */);
+extern void LineSetFlag(LineData * /* ld */, int /* flag */);
 #else
 
-#define LineFlags(ld)         GetLineFlags(ld)
-
+#define GetLineFlags(ld)      ((ld)->bufHead & LINEFLAG_MASK)
 #define LineClrFlag(ld, flag) SetLineFlags(ld, (GetLineFlags(ld) & ~ (flag)))
 #define LineSetFlag(ld, flag) SetLineFlags(ld, (GetLineFlags(ld) | (flag)))
 #define LineTstFlag(ld, flag) ((GetLineFlags(ld) & flag) != 0)

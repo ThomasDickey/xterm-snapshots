@@ -1,5 +1,5 @@
 '\" t
-.\" $XTermId: xterm.man,v 1.953 2026/11/12 08:53:26 tom Exp $
+.\" $XTermId: xterm.man,v 1.954 2026/12/01 00:09:06 tom Exp $
 .\" ---------------------------------------------------------------------------
 .\" Copyright 1996-2025,2026 by Thomas E. Dickey
 .\" Copyright 1989  X Consortium
@@ -185,7 +185,7 @@ but should set the terminal emulation level
 with the \fBdecTerminalID\fP resource.
 .PP
 On most systems, \fI\*n\fP will use the terminfo database.
-Some older systems use termcap.
+A few older systems use termcap.
 (The \*(``TERMCAP\*('' environment variable is not set if \fI\*n\fP is linked
 against a terminfo library, since the requisite information is not provided
 by the termcap emulation of terminfo libraries).
@@ -1906,12 +1906,17 @@ or the control sequences which change the window and icon labels.
 .TP 8
 .B "keyboardType\fP (class\fB KeyboardType\fP)"
 Enables one (or none) of the various keyboard-type resources:
+.sp
+.RS
+.na
 \fBhpFunctionKeys\fP,
 \fBscoFunctionKeys\fP,
 \fBsunFunctionKeys\fP,
 \fBtcapFunctionKeys\fP,
 \fBoldXtermFKeys\fP and
 \fBsunKeyboard\fP.
+.ad
+.RE
 .IP
 The resource's value should be one of the corresponding strings
 \*(``hp\*('',
@@ -4029,6 +4034,15 @@ The default is \*(``0\*(''.
 When \fBmodifyFunctionKeys\fP is 4 or greater,
 use modified form as in \fBformatOtherKeys\fP,
 for function-keys instead of the conventional form.
+The default is \*(``0\*(''.
+.TP 8
+.B "formatKeyboard\fP (class\fB FormatKeyboard\fP)"
+This resource selectively extends
+the \fBmodifyKeyboard\fP resource
+when the \fBkeyboardType\fP resource is neither
+\*(``legacy\*('' nor \*(``vt220\*(''
+for example by \*(``tcap\*(''
+(using function keys defined in the terminal description).
 The default is \*(``0\*(''.
 .TP 8
 .B "formatKeypadKeys\fP (class\fB FormatKeypadKeys\fP)"

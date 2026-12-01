@@ -1,4 +1,4 @@
-/* $XTermId: trace.c,v 1.257 2026/10/11 09:51:21 tom Exp $ */
+/* $XTermId: trace.c,v 1.258 2026/12/01 20:21:12 tom Exp $ */
 
 /*
  * Copyright 1997-2025,2026 by Thomas E. Dickey
@@ -617,11 +617,13 @@ visibleXError(int code)
 #if OPT_TRACE_FLAGS
 #define isScrnFlag(flag) ((flag) == LINEWRAPPED)
 
-static char *
-ScrnText(LineData *ld)
+static const char *
+ScrnText(const LineData *ld)
 {
     return visibleIChars(ld->charData, ld->lineSize);
 }
+
+#define LineFlags(ld) (ld)->bufHead
 
 #define SHOW_BAD_LINE(name, ld) \
 	Trace("OOPS " #name " bad row\n")
@@ -658,7 +660,7 @@ LineSetFlag(LineData *ld, int flag)
 }
 
 int
-LineTstFlag(LineData ld, int flag)
+LineTstFlag(const LineData *ld, int flag)
 {
     int code = 0;
     if (ld == 0) {

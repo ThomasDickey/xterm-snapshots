@@ -1,4 +1,4 @@
-/* $XTermId: charproc.c,v 1.2145 2026/11/11 21:17:00 tom Exp $ */
+/* $XTermId: charproc.c,v 1.2156 2026/11/29 22:35:23 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -706,6 +706,8 @@ static XtResource xterm_resources[] =
 	 keyboard.format_1st.cursor_keys, 0),
     Ires(XtNformatFunctionKeys, XtCFormatFunctionKeys,
 	 keyboard.format_1st.function_keys, 0),
+    Ires(XtNformatKeyboard, XtCFormatKeyboard,
+	 keyboard.format_1st.allow_keys, 0),
     Ires(XtNformatKeypadKeys, XtCFormatKeypadKeys,
 	 keyboard.format_1st.keypad_keys, 0),
     Ires(XtNformatModifierKeys, XtCFormatModifierKeys,
@@ -1767,6 +1769,23 @@ struct ParseState {
 
 static struct ParseState myState;
 
+/*
+ * According to ECMA-48 section 9, codes 32-126 and 160-254 are equivalent for
+ * 8-bit controls versus 7-bit controls.  To distinguish the characters in
+ * control versus non-controls (where we may use ISO-8859-1 or UTF-8), we need
+ * to know whether we are in the middle of parsing the control.  The ground
+ * state is where non-controls live.
+ */
+Bool
+IsGroundState(void)
+{
+    Bool result = False;
+    if (myState.groundtable == myState.parsestate) {
+	result = True;
+    }
+    return result;
+}
+
 static void
 init_groundtable(TScreen *screen, struct ParseState *sp)
 {
@@ -2379,47 +2398,50 @@ deferparsing(unsigned c, struct ParseState *sp)
 static void
 set_mod_fkeys(XtermWidget xw, int which, int what, Bool enabled, int ignore)
 {
-#define SET_MOD_FKEYS(field) \
-    do { \
-    xw->keyboard.modify_now.field = ((what == DEFAULT) && enabled) \
-				     ? xw->keyboard.modify_1st.field \
-				     : what; \
-    xw->keyboard.ignore_now.field = ignore; \
-    TRACE(("%s modify_now.%s to %d\n", \
-	   ((what == DEFAULT) && enabled) ? "reset" : "set", \
-	   #field, \
-	   xw->keyboard.modify_now.field)); \
-    TRACE(("%s ignore_now.%s %d\n", \
-	   ((what == DEFAULT) && enabled) ? "reset" : "set", \
-	   #field, xw->keyboard.ignore_now.field)); \
-    } while (0)
+#define SET_MOD_FKEYS(field, limit) \
+    if (what < limit) \
+	do { \
+	    xw->keyboard.modify_now.field = ((what == DEFAULT) && enabled) \
+					     ? xw->keyboard.modify_1st.field \
+					     : what; \
+	    xw->keyboard.ignore_now.field = ignore; \
+	    TRACE(("%s modify_now.%s to %d\n", \
+		   ((what == DEFAULT) && enabled) ? "reset" : "set", \
+		   #field, \
+		   xw->keyboard.modify_now.field)); \
+	    TRACE(("%s ignore_now.%s %d\n", \
+		   ((what == DEFAULT) && enabled) ? "reset" : "set", \
+		   #field, xw->keyboard.ignore_now.field)); \
+	} while (0)
 
     switch (which) {
     case modifyKeyboard:
-	SET_MOD_FKEYS(allow_keys);
+	if (ignore)		/* subparameter is not supported here */
+	    break;
+	SET_MOD_FKEYS(allow_keys, 16);
 	break;
     case modifyCursorKeys:
-	SET_MOD_FKEYS(cursor_keys);
+	SET_MOD_FKEYS(cursor_keys, maxMfkModes);
 	break;
     case modifyFunctionKeys:
-	SET_MOD_FKEYS(function_keys);
+	SET_MOD_FKEYS(function_keys, maxMfkModes);
 	break;
     case modifyKeypadKeys:
-	SET_MOD_FKEYS(keypad_keys);
+	SET_MOD_FKEYS(keypad_keys, maxMfkModes);
 	break;
     case modifyModifierKeys:
-	SET_MOD_FKEYS(modify_keys);
+	SET_MOD_FKEYS(modify_keys, maxMfkModes);
 	break;
     case modifyOtherKeys:
-	SET_MOD_FKEYS(other_keys);
+	SET_MOD_FKEYS(other_keys, maxMokModes);
 	SET_MIN_MOD(xw, what);
 	TRACE(("set min_mod to %d\n", xw->work.min_mod));
 	break;
     case modifySpecialKeys:
-	SET_MOD_FKEYS(special_keys);
+	SET_MOD_FKEYS(special_keys, maxMfkModes);
 	break;
     case modifyStringKeys:
-	SET_MOD_FKEYS(string_keys);
+	/* SET_MOD_FKEYS(string_keys); */
 	break;
     }
 #undef SET_MOD_FKEYS
@@ -2460,7 +2482,7 @@ set_fmt_fkeys(XtermWidget xw, int which, int what, Bool enabled)
 	SET_FMT_FKEYS(special_keys);
 	break;
     case modifyStringKeys:
-	SET_FMT_FKEYS(string_keys);
+	/* SET_FMT_FKEYS(string_keys); */
 	break;
     }
 #undef SET_FMT_FKEYS
@@ -2469,8 +2491,16 @@ set_fmt_fkeys(XtermWidget xw, int which, int what, Bool enabled)
 static void
 report_mod_fkeys(XtermWidget xw, int which)	/* XTQMODKEYS */
 {
+    Boolean valid = True;
+
 #define GET_MOD_FKEYS(field) \
-    reply.a_param[1] = (ParmType) xw->keyboard.modify_now.field
+    do { \
+	reply.a_param[1] = (ParmType) xw->keyboard.modify_now.field; \
+	if (xw->keyboard.ignore_now.field) { \
+	    reply.a_colon[1] = 1; \
+	    reply.a_param[2] = (ParmType) xw->keyboard.ignore_now.field; \
+	} \
+    } while (0)
 
     init_reply(ANSI_CSI);
     reply.a_pintro = '>';	/* replies look like a set-mode */
@@ -2501,18 +2531,31 @@ report_mod_fkeys(XtermWidget xw, int which)	/* XTQMODKEYS */
 	GET_MOD_FKEYS(special_keys);
 	break;
     case modifyStringKeys:
-	GET_MOD_FKEYS(string_keys);
+	/* GET_MOD_FKEYS(string_keys); */
+	valid = False;
+	break;
+    default:
+	valid = False;
 	break;
     }
-    unparseseq(xw, &reply);
+    if (valid)
+	unparseseq(xw, &reply);
 #undef GET_MOD_FKEYS
 }
 
 static void
 report_fmt_fkeys(XtermWidget xw, int which)	/* XTQFMTKEYS */
 {
+    Boolean valid = True;
+
 #define GET_FMT_FKEYS(field) \
-    reply.a_param[1] = (ParmType) xw->keyboard.format_now.field
+    do { \
+	if (xw->keyboard.format_now.field == xw->keyboard.format_1st.field) { \
+	    reply.a_nparam = 1; \
+	} else { \
+	    reply.a_param[1] = (ParmType) xw->keyboard.format_now.field; \
+	} \
+    } while (0)
 
     init_reply(ANSI_CSI);
     reply.a_pintro = '>';	/* replies look like a set-mode */
@@ -2545,8 +2588,12 @@ report_fmt_fkeys(XtermWidget xw, int which)	/* XTQFMTKEYS */
     case modifyStringKeys:
 	GET_FMT_FKEYS(string_keys);
 	break;
+    default:
+	valid = False;
+	break;
     }
-    unparseseq(xw, &reply);
+    if (valid)
+	unparseseq(xw, &reply);
 #undef GET_FMT_FKEYS
 }
 #endif /* OPT_MOD_FKEYS */
@@ -3543,6 +3590,7 @@ doparsing(XtermWidget xw, unsigned c, struct ParseState *sp)
 		 */
 		TRACE(("...unexpected subparam usage\n"));
 		ResetState(sp);
+		sp->nextstate = CASE_IGNORE;
 		break;
 	    }
 	}
@@ -5291,9 +5339,10 @@ doparsing(XtermWidget xw, unsigned c, struct ParseState *sp)
 	    TRACE(("CASE_ST: End of String (%lu bytes) (mode=%d)\n",
 		   (unsigned long) sp->string_used,
 		   sp->string_mode));
-	    ResetState(sp);
-	    if (!sp->string_used && !sp->string_args)
+	    if (!sp->string_used && !sp->string_args) {
+		ResetState(sp);
 		break;
+	    }
 	    if (sp->string_skip) {
 		xtermWarning("Ignoring too-long string (%lu) for mode %#02x\n",
 			     (unsigned long) sp->string_used,
@@ -5332,6 +5381,7 @@ doparsing(XtermWidget xw, unsigned c, struct ParseState *sp)
 		    }
 		}
 	    }
+	    ResetState(sp);
 	    break;
 
 	case CASE_SOS:
@@ -6368,7 +6418,7 @@ doparsing(XtermWidget xw, unsigned c, struct ParseState *sp)
 			      : DEFAULT);
 		set_fmt_fkeys(xw, first, second, True);
 	    } else {
-		for (value = 1; value <= 5; ++value)
+		for (value = 1; value < maxModkeyModes; ++value)
 		    set_fmt_fkeys(xw, value, DEFAULT, True);
 	    }
 	    ResetState(sp);
@@ -6399,7 +6449,7 @@ doparsing(XtermWidget xw, unsigned c, struct ParseState *sp)
 		    set_mod_fkeys(xw, first, second, True, 0);
 		}
 	    } else {
-		for (value = 1; value <= 5; ++value)
+		for (value = 1; value < maxModkeyModes; ++value)
 		    set_mod_fkeys(xw, value, DEFAULT, True, 0);
 	    }
 	    ResetState(sp);
@@ -9433,7 +9483,7 @@ unparseseq(XtermWidget xw, const ANSI *ap)
 		} else if (ap->a_delim) {
 		    unparseputs(xw, ap->a_delim);
 		} else {
-		    unparseputc(xw, ';');
+		    unparseputc(xw, ap->a_colon[i] ? ':' : ';');
 		}
 	    }
 	    switch (ap->a_radix[i]) {

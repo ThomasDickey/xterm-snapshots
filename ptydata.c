@@ -1,4 +1,4 @@
-/* $XTermId: ptydata.c,v 1.174 2026/10/19 07:53:49 tom Exp $ */
+/* $XTermId: ptydata.c,v 1.176 2026/11/30 00:04:06 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -87,6 +87,14 @@ decodeUtf8(const TScreen *screen, PtyData *data)
 		data->utf_data = (IChar) c;
 		data->utf_size = 1;
 	    }
+	    break;
+	} else if (utf_count == 0
+		   && c >= 0xA0
+		   && c < 0xFF
+		   && data->stateful
+		   && !IsGroundState()) {
+	    data->utf_data = (IChar) AsciiOf(c);
+	    data->utf_size = 1;
 	    break;
 	} else if (screen->vt100_graphics
 		   && (c < 0x100)
@@ -237,8 +245,12 @@ decodeUtf8(const TScreen *screen, PtyData *data)
 #if OPT_TRACE > 1
     TRACE(("UTF-8 char %04X [%lu..%lu]\n",
 	   data->utf_data,
-	   (unsigned long) (data->next - data->buffer),
-	   (unsigned long) (data->next - data->buffer + data->utf_size - 1)));
+	   (data->fake
+	    ? 0
+	    : (unsigned long) (data->next - data->buffer)),
+	   (data->fake
+	    ? (data->utf_size - 1)
+	    : (unsigned long) (data->next - data->buffer + data->utf_size - 1))));
 #endif
 
     return (data->utf_size != 0);
@@ -383,6 +395,7 @@ initPtyData(PtyData **result)
     data = TypeXtMallocX(PtyData, (BUF_SIZE + FRG_SIZE));
 
     memset(data, 0, sizeof(*data));
+    data->stateful = True;
     data->next = data->buffer;
     data->last = data->buffer;
     *result = data;
@@ -398,6 +411,7 @@ fakePtyData(PtyData *result, Char *next, Char *last)
     PtyData *data = result;
 
     memset(data, 0, sizeof(*data));
+    data->fake = True;
     data->next = next;
     data->last = last;
 
@@ -645,6 +659,12 @@ noleaks_ptydata(void)
 #ifdef TEST_DRIVER
 
 #include "data.c"
+
+Bool
+IsGroundState(void)
+{
+    return False;
+}
 
 void
 NormalExit(void)

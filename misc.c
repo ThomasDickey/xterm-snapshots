@@ -1,4 +1,4 @@
-/* $XTermId: misc.c,v 1.1138 2026/11/14 18:18:03 tom Exp $ */
+/* $XTermId: misc.c,v 1.1146 2026/12/01 00:50:50 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -3423,6 +3423,14 @@ ManipulateSelectionData(XtermWidget xw, TScreen *screen, char *buf, int final)
 
 /***====================================================================***/
 
+/*
+ * Check if a (possibly multibyte) character in an OSC string is printable.
+ * As a special case, allow for UTF-8 encoding even though this is outside
+ * the scope of ECMA-48.
+ *
+ * If the character is a single byte, fold it down to 32-126 to accommodate
+ * ECMA-48 Section 9.
+ */
 static Bool
 xtermIsPrintable(XtermWidget xw, Char **bufp, Char *last)
 {
@@ -3440,25 +3448,33 @@ xtermIsPrintable(XtermWidget xw, Char **bufp, Char *last)
 
 	if (decodeUtf8(screen, fakePtyData(&data, cp, last))) {
 	    if (!is_UCS_SPECIAL(data.utf_data)
+		&& my_wcwidth((wchar_t) data.utf_data) > 0
 		&& (data.utf_data >= 128 ||
 		    ansi_table[data.utf_data] == CASE_PRINT)) {
 		next += (data.utf_size - 1);
 		result = True;
-	    } else {
-		result = False;
+	    } else if (ansi_table[*cp] == CASE_PRINT) {
+		*cp = AsciiOf(*cp);
+		++next;
+		result = True;
 	    }
-	} else {
-	    result = False;
+	} else if (ansi_table[*cp] == CASE_PRINT) {
+	    *cp = AsciiOf(*cp);
+	    ++next;
+	    result = True;
 	}
     } else
 #endif
 #if OPT_C1_PRINT
 	if (screen->c1_printable
 	    && (*cp >= 128 && *cp < 160)) {
+	++next;
 	result = True;
     } else
 #endif
     if (ansi_table[*cp] == CASE_PRINT) {
+	*cp = AsciiOf(*cp);
+	++next;
 	result = True;
     }
     *bufp = next;
@@ -3982,6 +3998,18 @@ report_allowable_ops(XtermWidget xw, char *value, int final)
 }
 #endif /* OPT_QUERY_ALLOW */
 
+static char *
+fold_7bits(Char *buffer)
+{
+    char *base = (char *) buffer;
+    char *temp = base;
+    int ch;
+    while ((ch = *temp) != 0) {
+	*temp++ = AsciiOf(ch);
+    }
+    return base;
+}
+
 /***====================================================================***/
 
 void
@@ -4012,31 +4040,33 @@ do_osc(XtermWidget xw, Char *oscbuf, size_t len, int final)
      */
     mode = 0;
     for (cp = oscbuf; *cp != '\0'; cp++) {
+	int ch = AsciiOf(*cp);
+	Char *save = cp;
 	switch (state) {
 	case 0:
-	    if (isdigit(*cp)) {
-		mode = 10 * mode + (*cp - '0');
+	    if (isdigit(ch)) {
+		mode = 10 * mode + (ch - '0');
 		if (mode > 65535) {
 		    TRACE(("do_osc found unknown mode %d\n", mode));
 		    return;
 		}
 		break;
 	    } else {
-		switch (*cp) {
+		switch (ch) {
 		case 'I':
-		    xtermLoadIcon(xw, (char *) ++cp);
+		    xtermLoadIcon(xw, fold_7bits(++cp));
 		    return;
 		case 'l':
-		    ChangeTitle(xw, (char *) ++cp);
+		    ChangeTitle(xw, fold_7bits(++cp));
 		    return;
 		case 'L':
-		    ChangeIconName(xw, (char *) ++cp);
+		    ChangeIconName(xw, fold_7bits(++cp));
 		    return;
 		}
 	    }
 	    /* FALLTHRU */
 	case 1:
-	    if (*cp != ';') {
+	    if (ch != ';') {
 		TRACE(("do_osc did not find semicolon offset %lu\n",
 		       (unsigned long) (cp - oscbuf)));
 		return;
@@ -4048,11 +4078,15 @@ do_osc(XtermWidget xw, Char *oscbuf, size_t len, int final)
 	    state = 3;
 	    /* FALLTHRU */
 	default:
-	    if (!xtermIsPrintable(xw, &cp, oscbuf + len)) {
+	    if (xtermIsPrintable(xw, &cp, oscbuf + len)) {
+		if (cp != save) {
+		    --cp;	/* we bumped cp past the last byte */
+		}
+	    } else {
 		switch (mode) {
-		case 0:
-		case 1:
-		case 2:
+		case OSC_IconBoth:
+		case OSC_IconOnly:
+		case OSC_TitleOnly:
 		    break;
 		default:
 		    TRACE(("do_osc found nonprinting char %02X offset %lu\n",
@@ -5031,7 +5065,14 @@ do_dcs(XtermWidget xw, Char *dcsbuf, size_t dcslen)
 		ival = parse_int_param(&cp);
 
 #define GET_FMT_FKEYS(field) xw->keyboard.format_now.field
-#define FMT_FMT_FKEYS(field) sprintf(reply, ">%d;%dm", ival, GET_FMT_FKEYS(field))
+#define DFT_FMT_FKEYS(field) xw->keyboard.format_1st.field
+#define FMT_FMT_FKEYS(field) \
+		do { \
+		    if (GET_FMT_FKEYS(field) == DFT_FMT_FKEYS(field)) \
+			sprintf(reply, ">%df", ival); \
+		    else \
+			sprintf(reply, ">%d;%df", ival, GET_FMT_FKEYS(field)); \
+		} while (0)
 
 		switch (ival) {
 		case modifyKeyboard:
@@ -5066,14 +5107,15 @@ do_dcs(XtermWidget xw, Char *dcsbuf, size_t dcslen)
 
 #define GET_IGN_FKEYS(field) xw->keyboard.ignore_now.field
 #define GET_MOD_FKEYS(field) xw->keyboard.modify_now.field
-#define FMT_MOD_FKEYS(field) { \
-		if (GET_IGN_FKEYS(field)) \
-		    sprintf(reply, ">%d;%d:%dm", ival, \
-			    GET_MOD_FKEYS(field), \
-			    GET_IGN_FKEYS(field)); \
-		else \
-		    sprintf(reply, ">%d;%dm", ival, \
-			    GET_MOD_FKEYS(field)); \
+#define FMT_MOD_FKEYS(field) \
+		do { \
+		    if (GET_IGN_FKEYS(field)) \
+			sprintf(reply, ">%d;%d:%dm", ival, \
+				GET_MOD_FKEYS(field), \
+				GET_IGN_FKEYS(field)); \
+		    else \
+			sprintf(reply, ">%d;%dm", ival, \
+				GET_MOD_FKEYS(field)); \
 		} while (0)
 
 		switch (ival) {

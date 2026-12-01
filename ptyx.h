@@ -1,4 +1,4 @@
-/* $XTermId: ptyx.h,v 1.1178 2026/11/11 21:12:59 tom Exp $ */
+/* $XTermId: ptyx.h,v 1.1185 2026/12/01 20:22:58 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -455,6 +455,7 @@ typedef struct {
 	ParmType	a_nparam;	/* # of parameters		*/
 	ParmType	a_param[NPARAM]; /* Parameters			*/
 	Char		a_radix[NPARAM]; /* Parameters			*/
+	int		a_colon[NPARAM]; /* separate with ':' vs ';'	*/
 } ANSI;
 
 #define TEK_FONT_LARGE  0
@@ -1885,6 +1886,8 @@ typedef struct {
 	Char    *next;
 	Char    *last;
 	int      update;	/* HandleInterpret */
+	Boolean	 stateful;
+	Boolean	 fake;
 #if OPT_WIDE_CHARS
 	IChar    utf_data;	/* resulting character */
 	size_t   utf_size;	/* ...number of bytes decoded */
@@ -1965,8 +1968,6 @@ typedef Char RowData;		/* wrap/blink, and DEC single-double chars */
 
 #define LINEFLAG_BITS		4
 #define LINEFLAG_MASK		BITS2MASK(LINEFLAG_BITS)
-
-#define GetLineFlags(ld)	((ld)->bufHead & LINEFLAG_MASK)
 
 #if OPT_DEC_CHRSET
 #define SetLineFlags(ld,xx)	(ld)->bufHead = (RowData) ((ld->bufHead & (DBLCS_MASK << LINEFLAG_BITS)) | (xx & LINEFLAG_MASK))
@@ -3392,6 +3393,7 @@ typedef enum {
     , mfkParam    = 2		/* modifier parameter is second */
     , mfkPrivate  = 3		/* mark this as a private control */
     , mfkExtended = 4		/* modify all special keys */
+    , maxMfkModes		/* one past the last used index */
 } MfkModes;			/* also modifyCursorKeys, modifyKeypadKeys */
 
 typedef enum {
@@ -3399,10 +3401,11 @@ typedef enum {
     , mokUser     = 1		/* user-friendly modified-keys */
     , mokProgram  = 2		/* program-friendly modified-keys */
     , mokExtended = 3		/* modify all ordinary keys */
+    , maxMokModes		/* one past the last used index */
 } MokModes;			/* modifyOtherKeys */
 
 typedef enum {
-    modifyKeyboard = 0		/* mode */
+    modifyKeyboard = 0		/* enable/disable modifiers for non-VT220 */
     , modifyCursorKeys   = 1	/* keysym parameterized mode */
     , modifyFunctionKeys = 2	/* keysym parameterized mode */
     , modifyKeypadKeys   = 3	/* keysym non-parameterized mode */
@@ -3410,6 +3413,7 @@ typedef enum {
     , modifyStringKeys   = 5	/* reserved */
     , modifyModifierKeys = 6	/* used by Xutf8LookupString, etc */
     , modifySpecialKeys  = 7	/* other special/non-parameterized keysyms */
+    , maxModkeyModes		/* one past the last used index */
 } ModkeyModes;
 
 typedef struct

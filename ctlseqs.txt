@@ -21,7 +21,7 @@
                              Thomas Dickey
                       XFree86 Project (1996-2006)
                     invisible-island.net (2006-2026)
-               updated for XTerm Patch #411 (2026/11/01)
+               updated for XTerm Patch #413 (2026/12/01)
 
 
 
@@ -896,7 +896,7 @@ CSI Ps g  Tab Clear (TBC).  ECMA-48 defines additional codes, but the
             Ps = 0  -> Clear Current Column (default).
             Ps = 3  -> Clear All.
 
-CSI ? Pp g
+CSI > Pp g
           Query key modifier options (XTQFMTKEYS), xterm.
 
           The parameter Pp identifies the resource to query.
@@ -1355,6 +1355,11 @@ CSI > Pp m
           If the second parameter is omitted, the resource is reset to
           its initial value.  Value 5  is reserved for input via the
           string action.
+
+          A subparameter may be added to controls other than
+          modifyKeyboard, which is a mask for the modifiers to ignore.
+          Because the subparameter's default value is zero, no modifiers
+          are ignored by default.
 
             Pp = 0  -> modifyKeyboard.
             Pp = 1  -> modifyCursorKeys.

@@ -1,5 +1,5 @@
 .\"#! troff -ms $1		-*- Nroff -*-
-.\" $XTermId: ctlseqs.ms,v 1.752 2026/11/01 20:20:25 tom Exp $
+.\" $XTermId: ctlseqs.ms,v 1.755 2026/12/01 20:24:14 tom Exp $
 .\" ---------------------------------------------------------------------------
 .\" Copyright 1996-2025,2026 by Thomas E. Dickey
 .\" Copyright 1991, 1994 X Consortium
@@ -40,8 +40,8 @@
 .\"
 .ds XT XTerm
 .ds xt xterm
-.ds LF Patch #411
-.ds RF 2026/11/01
+.ds LF Patch #413
+.ds RF 2026/12/01
 .\"
 .if n .pl 9999v		\" no page breaks in nroff
 .ND
@@ -1478,7 +1478,7 @@ DEC's later terminals (and \fI\*(xt\fP) do the same, for compatibility.
   \*(Ps = \*3 \(-> Clear All.
 .
 .iP
-.IP \\*(Cs\\*?\\*(Pp\\*s\\*g
+.IP \\*(Cs\\*>\\*(Pp\\*s\\*g
 Query key modifier options (XTQFMTKEYS), \fI\*(xt\fP.
 .iP
 .IP
@@ -1958,6 +1958,12 @@ The second parameter \*(Pv is the value to assign to the resource.
 .IP
 If the second parameter is omitted, the resource is reset to its initial value.
 Value \*5 is reserved for input via the \fBstring\fP action.
+.iP
+.IP
+A subparameter may be added to controls other than \fBmodifyKeyboard\fP,
+which is a mask for the modifiers to ignore.
+Because the subparameter's default value is zero,
+no modifiers are ignored by default.
 .iP
   \*(Pp = \*0 \(-> \fBmodifyKeyboard\fP.
   \*(Pp = \*1 \(-> \fBmodifyCursorKeys\fP.

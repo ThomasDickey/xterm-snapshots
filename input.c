@@ -1,4 +1,4 @@
-/* $XTermId: input.c,v 1.392 2026/10/19 07:52:07 tom Exp $ */
+/* $XTermId: input.c,v 1.394 2026/11/22 22:39:33 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -336,6 +336,9 @@ visibleModkeyModes(ModkeyModes value)
 	CASETYPE(modifyStringKeys);
 	CASETYPE(modifyModifierKeys);
 	CASETYPE(modifySpecialKeys);
+	case maxModkeyModes:
+	    default:
+		break;
     }
     return result;
 }

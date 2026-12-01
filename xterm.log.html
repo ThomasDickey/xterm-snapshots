@@ -30,7 +30,7 @@
  * sale, use or other dealings in this Software without prior written        *
  * authorization.                                                            *
  *****************************************************************************
-  $XTermId: xterm.log.html,v 1.2805 2026/11/14 18:18:03 tom Exp $
+  $XTermId: xterm.log.html,v 1.2811 2026/12/01 00:23:43 tom Exp $
   -->
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN">
 <html>
@@ -1107,6 +1107,23 @@
   <h1><a name="xterm_dev" id="xterm_dev">Development</a></h1>
 
   <ul>
+    <li>improve compliance with ECMA-48 section 9, in particular
+    supplementing the parser table improvements from <a href=
+    "#xterm_171">patch #171</a> with changes to program logic,
+    e.g., in parsing OSC strings.</li>
+
+    <li>improve reports for format/modify keys by omitting the
+    default value, i.e., the initial value set by resources.</li>
+
+    <li>correct final-character for XTQFMTKEYS response in
+    DECRQSS.</li>
+
+    <li>add <tt>formatKeyboard</tt> resource which was omitted in
+    <a href="#xterm_398">patch #398</a>.</li>
+
+    <li>correct documented prefix for XTQFMTKEYS (report/analysis
+    by Torrekie Gen).</li>
+
     <li>fix off-by-one in DECSLPP response for DECRQSS (report by
     Brian Pence)</li>
 
@@ -8989,8 +9006,9 @@ Go-Mono-Italic.ttf: "Go Mono" "Italic"
 
     <li>add resource <code>formatOtherKeys</code> to provide an
     alternate escape sequence format for the
-    <code>modifyOtherKeys</code> resource (request by Paul LeoNerd
-    Evans).</li>
+    <code>modifyOtherKeys</code> resource (<a href=
+    "https://invisible-island.net/xterm/modified-keys.html#back_alt">request</a>
+    by Paul LeoNerd Evans).</li>
 
     <li>adjust saved-cursor position if the window is resized while
     displaying the alternate screen (Novell #196880, Debian
