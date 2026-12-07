@@ -1,4 +1,4 @@
-/* $XTermId: xterm.h,v 1.1008 2026/12/01 20:19:53 tom Exp $ */
+/* $XTermId: xterm.h,v 1.1009 2026/12/06 23:19:05 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -517,6 +517,7 @@ extern char **environ;
 #define XtNdisallowedPasteControls "disallowedPasteControls"
 #define XtNdisallowedTcapOps	"disallowedTcapOps"
 #define XtNdisallowedWindowOps	"disallowedWindowOps"
+#define XtNdrawnUnderlines	"drawnUnderlines"
 #define XtNdynamicColors	"dynamicColors"
 #define XtNeightBitControl	"eightBitControl"
 #define XtNeightBitInput	"eightBitInput"
@@ -799,6 +800,7 @@ extern char **environ;
 #define XtCDisallowedPasteControls "DisallowedPasteControls"
 #define XtCDisallowedTcapOps	"DisallowedTcapOps"
 #define XtCDisallowedWindowOps	"DisallowedWindowOps"
+#define XtCDrawnUnderlines	"DrawnUnderlines"
 #define XtCDynamicColors	"DynamicColors"
 #define XtCEightBitControl	"EightBitControl"
 #define XtCEightBitInput	"EightBitInput"

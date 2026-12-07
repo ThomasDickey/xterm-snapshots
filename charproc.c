@@ -1,4 +1,4 @@
-/* $XTermId: charproc.c,v 1.2156 2026/11/29 22:35:23 tom Exp $ */
+/* $XTermId: charproc.c,v 1.2157 2026/12/06 23:17:44 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -580,6 +580,7 @@ static XtResource xterm_resources[] =
 
 #if OPT_BOX_CHARS
     Bres(XtNforceBoxChars, XtCForceBoxChars, screen.force_box_chars, False),
+    Bres(XtNdrawnUnderlines, XtCDrawnUnderlines, screen.drawn_underlines, True),
     Bres(XtNforcePackedFont, XtCForcePackedFont, screen.force_packed, True),
     Bres(XtNassumeAllChars, XtCAssumeAllChars, screen.assume_all_chars, True),
     Ires(XtNlineWidth, XtCLineWidth, screen.line_width, 0),
@@ -11005,6 +11006,7 @@ VTInitialize(Widget wrequest,
 
 #if OPT_BOX_CHARS
     init_Bres(screen.force_box_chars);
+    init_Bres(screen.drawn_underlines);
     init_Bres(screen.force_packed);
     init_Bres(screen.assume_all_chars);
     init_Ires(screen.line_width);

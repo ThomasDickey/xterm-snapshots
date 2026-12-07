@@ -1,5 +1,5 @@
 '\" t
-.\" $XTermId: xterm.man,v 1.954 2026/12/01 00:09:06 tom Exp $
+.\" $XTermId: xterm.man,v 1.955 2026/12/06 23:36:05 tom Exp $
 .\" ---------------------------------------------------------------------------
 .\" Copyright 1996-2025,2026 by Thomas E. Dickey
 .\" Copyright 1989  X Consortium
@@ -3594,9 +3594,25 @@ StatusLine
 Resize window to provide a VT320-style status line.
 .RE
 .TP 8
+.B "drawnUnderlines\fP (class\fB DrawnUnderlines\fP)"
+Specifies whether \fI\*n\fP directly underlines text using the font size
+as a guide, deciding how thick to make underlines based on the font size,
+or if it adapts the underline glyph from the font,
+drawing that glyph immediately below the normal position.
+The latter approach is useful with high resolution displays,
+but a few fonts have underlines too low to adjust in this manner.
+.IP
+If the resource is \*(``false\*('', the latter approach is used,
+but drawn underlines can still be forced using the
+.B Line-Drawing Characters
+menu option.
+.IP
+The default is \*(``true\*(''.
+.TP 8
 .B "dynamicColors\fP (class\fB DynamicColors\fP)"
 Specifies whether or not escape sequences to change colors assigned to
 different attributes are recognized.
+The default is \*(``true\*(''.
 .TP 8
 .B "eightBitControl\fP (class\fB EightBitControl\fP)"
 Specifies whether or not control sequences sent by the

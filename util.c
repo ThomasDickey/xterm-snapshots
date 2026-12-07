@@ -1,4 +1,4 @@
-/* $XTermId: util.c,v 1.1042 2026/11/12 21:19:20 tom Exp $ */
+/* $XTermId: util.c,v 1.1046 2026/12/07 00:20:37 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -104,6 +104,11 @@
 	    }
 
 #define GetDefaultBackground(screen) xw->core.background_pixel
+
+#define PreferDrawnUnderlines(screen) \
+	    ((screen)->force_box_chars \
+	     || (screen)->drawn_underlines \
+	     || WhichVFontData(screen, fNorm)->fs->descent < 3)
 
 #if OPT_ISO_COLORS
 
@@ -745,7 +750,7 @@ ClearPartOfUndrawn(XtermWidget xw, int top, int left, int bottom, int right)
 	unsigned width = (unsigned) ((right - left + 1) * FontWidth(screen));
 	unsigned height = (unsigned) ((bottom - top + 1) * FontHeight(screen));
 	int row, col;
-	Pixel old = NoPixel;
+	Pixel old = (Pixel) NoPixel;
 	TRACE(("=> %d,%d %dx%d\n", y, x, height, width));
 	for (row = top; row <= bottom; ++row) {
 	    CLineData *ld;
@@ -4023,7 +4028,11 @@ drawClippedXftString(XTermDraw * params,
 			: FontWidth(screen));
 	}
 #endif
-	if (screen->use_clipping || halfHigh) {
+	if (
+#if OPT_CLIP_BOLD
+	       screen->use_clipping ||
+#endif
+	       halfHigh) {
 	    XRectangle clip;
 	    double adds = ((double) screen->scale_height - 1.0f) * fontHigh;
 	    int height = dimRound(adds + fontHigh);
@@ -4056,7 +4065,9 @@ drawClippedXftString(XTermDraw * params,
 	    XftDrawSetClipRectangles(screen->renderDraw,
 				     clip_x, clip_y,
 				     &clip, 1);
-	} else if (screen->use_border_clipping) {
+	}
+#if OPT_CLIP_BOLD
+	else if (screen->use_border_clipping) {
 	    XRectangle clip;
 
 	    clip.x = (Position) OriginX(screen);
@@ -4068,6 +4079,7 @@ drawClippedXftString(XTermDraw * params,
 				     0, 0,
 				     &clip, 1);
 	}
+#endif /* OPT_CLIP_BOLD */
     }
 
     xtermXftDrawString(params, attr_flags,
@@ -4175,7 +4187,7 @@ fixupItalics(XTermDraw * params,
 	     GC gc,
 	     const XTermFonts * curFont,
 	     int y, int x,
-	     int font_width,
+	     int font_width GCC_UNUSED,
 	     Cardinal len)
 {
     TScreen *screen = TScreenOf(params->xw);
@@ -4499,6 +4511,16 @@ drawUnderX11(XTermDraw * params,
 {
     TScreen *screen = TScreenOf(params->xw);
     IChar myCode = '_';
+#if OPT_CLIP_BOLD		/* if we have clipping, we can fill gaps */
+    int passes;
+#define OverlapUnderline(func) \
+    for (passes = 0; passes < 2; ++passes) { \
+	func; \
+	x += FontWidth(screen) / 2; \
+    }
+#else
+#define OverlapUnderline(func) func
+#endif
 
 #if OPT_WIDE_ATTRS
     if (attr_flags & ATR_STRIKEOUT) {
@@ -4526,15 +4548,17 @@ drawUnderX11(XTermDraw * params,
 		mapped[dst] = myCode;
 		UCS2SBUF(myCode);
 	    }
-	    xtermPartString16(screen, attr_flags | NOBACKGROUND, gc,
-			      x, y, (int) underline_len);
+	    OverlapUnderline(xtermPartString16(screen,
+					       attr_flags | NOBACKGROUND, gc,
+					       x, y + 1, (int) underline_len));
 	}
-	return;
-    }
+    } else
 #endif /* OPT_WIDE_CHARS */
 #endif /* OPT_WIDE_ATTRS */
-    xtermDrawString(screen, attr_flags | NOBACKGROUND, myCode, gc, x, y,
-		    (int) underline_len);
+	OverlapUnderline(xtermDrawString(screen,
+					 attr_flags | NOBACKGROUND,
+					 myCode, gc,
+					 x, y + 1, (int) underline_len));
 }
 
 #if OPT_RENDERFONT
@@ -5075,8 +5099,7 @@ drawXtermText(const XTermDraw * params,
 
 	if ((recur.attr_flags & ANY_ATR_UNDERLINE) && screen->underline && !did_ul) {
 #if OPT_BOX_CHARS
-	    if (screen->force_box_chars
-		|| screen->broken_box_chars)
+	    if (PreferDrawnUnderlines(screen))
 		drawUnderline(recur.xw,
 			      gc,
 			      recur.attr_flags,
@@ -5577,8 +5600,7 @@ drawXtermText(const XTermDraw * params,
 
     if ((recur.attr_flags & ANY_ATR_UNDERLINE) && screen->underline && !did_ul) {
 #if OPT_BOX_CHARS
-	if (screen->force_box_chars
-	    || screen->broken_box_chars)
+	if (PreferDrawnUnderlines(screen))
 	    drawUnderline(recur.xw,
 			  gc,
 			  recur.attr_flags,

@@ -1,4 +1,4 @@
-/* $XTermId: ptyx.h,v 1.1185 2026/12/01 20:22:58 tom Exp $ */
+/* $XTermId: ptyx.h,v 1.1186 2026/12/06 23:16:27 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -2776,6 +2776,7 @@ typedef struct {
 	Boolean		force_packed;	/* true to override proportional */
 #if OPT_BOX_CHARS
 	Boolean		force_box_chars;/* true if we assume no boxchars */
+	Boolean		drawn_underlines;/* true if drawn underlines	*/
 	Boolean		broken_box_chars;/* true if broken boxchars	*/
 	Boolean		assume_all_chars;/* true to allow missing chars */
 	Boolean		allow_packing;	/* true to allow packed-fonts	*/

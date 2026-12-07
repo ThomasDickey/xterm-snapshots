@@ -1,4 +1,4 @@
-# $XTermId: Makefile,v 1.136 2026/10/18 20:20:33 tom Exp $
+# $XTermId: Makefile,v 1.137 2026/12/06 10:02:17 tom Exp $
 
 # This is adapted from the FreeBSD port, installing as "xterm-dev" with
 # separate resource- and manpage files.
@@ -6,7 +6,7 @@
 # and "make makesum".
 
 PORTNAME=	xterm
-DISTVERSION=	413
+DISTVERSION=	414
 CATEGORIES=	x11
 MASTER_SITES=	https://invisible-island.net/archives/xterm/:src1 \
 		https://invisible-mirror.net/archives/xterm/:src1
