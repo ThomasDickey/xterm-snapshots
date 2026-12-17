@@ -1,4 +1,4 @@
-/* $XTermId: util.c,v 1.1046 2026/12/07 00:20:37 tom Exp $ */
+/* $XTermId: util.c,v 1.1047 2026/12/17 21:45:44 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -1700,6 +1700,7 @@ InsertLine(XtermWidget xw, int amount)
 			left,
 			right);
     } else {
+	Boolean flushed = False;
 	if (screen->jumpscroll) {
 	    if (screen->scroll_amt <= 0 &&
 		screen->cur_row <= -screen->refresh_amt) {
@@ -1707,6 +1708,7 @@ InsertLine(XtermWidget xw, int amount)
 		screen->scroll_amt -= amount;
 		screen->refresh_amt -= amount;
 	    } else {
+		flushed = (screen->scroll_amt != 0);
 		ScrollJump(xw, screen->scroll_amt);
 	    }
 	}
@@ -1723,12 +1725,13 @@ InsertLine(XtermWidget xw, int amount)
 		scrollheight -= i;
 	    if ((i = screen->cur_row + refreshheight - 1 - bot) > 0)
 		refreshheight -= i;
-	    vertical_copy_area(xw,
-			       scrolltop - amount,
-			       scrollheight,
-			       -amount, left, right,
-			       True);
-	    if (!screen->no_copy_area && refreshheight > 0) {
+	    if (!flushed)
+		vertical_copy_area(xw,
+				   scrolltop - amount,
+				   scrollheight,
+				   -amount, left, right,
+				   True);
+	    if (refreshheight > 0) {
 		ClearCurBackground(xw,
 				   refreshtop,
 				   left,
