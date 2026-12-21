@@ -30,7 +30,7 @@
  * sale, use or other dealings in this Software without prior written        *
  * authorization.                                                            *
  *****************************************************************************
-  $XTermId: xterm.log.html,v 1.2820 2026/12/17 22:12:25 tom Exp $
+  $XTermId: xterm.log.html,v 1.2822 2026/12/21 01:27:06 tom Exp $
   -->
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN">
 <html>
@@ -1111,6 +1111,11 @@
   <h1><a name="xterm_dev" id="xterm_dev">Development</a></h1>
 
   <ul>
+    <li>correct an off-by-one size in xtermIsPrintable to work with
+    parser improvements in <a href="#xterm_413">patch #413</a>
+    (report/patch by &#1056;&#1086;&#1084;&#1072;&#1085;
+    &#1056;&#1086;&#1084;&#1072;&#1085;&#1086;&#1074;).</li>
+
     <li>fix a special case in <tt>IL</tt> (insert-line) where
     bookkeeping for jump scrolling could cause an extra blank line
     to be painted after <a href="#xterm_411">patch #411</a>, though

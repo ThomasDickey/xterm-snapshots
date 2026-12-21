@@ -1,4 +1,4 @@
-/* $XTermId: misc.c,v 1.1146 2026/12/01 00:50:50 tom Exp $ */
+/* $XTermId: misc.c,v 1.1147 2026/12/21 01:12:03 Roman.Romanov Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -3451,7 +3451,7 @@ xtermIsPrintable(XtermWidget xw, Char **bufp, Char *last)
 		&& my_wcwidth((wchar_t) data.utf_data) > 0
 		&& (data.utf_data >= 128 ||
 		    ansi_table[data.utf_data] == CASE_PRINT)) {
-		next += (data.utf_size - 1);
+		next += data.utf_size;
 		result = True;
 	    } else if (ansi_table[*cp] == CASE_PRINT) {
 		*cp = AsciiOf(*cp);
