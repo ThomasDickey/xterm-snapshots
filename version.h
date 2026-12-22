@@ -1,4 +1,4 @@
-/* $XTermId: version.h,v 1.624 2026/12/15 21:06:56 tom Exp $ */
+/* $XTermId: version.h,v 1.625 2026/12/22 08:31:16 tom Exp $ */
 
 /*
  * Copyright 1998-2025,2026 by Thomas E. Dickey
@@ -39,7 +39,7 @@
  * number in parentheses is my patch number (Thomas E. Dickey).
  */
 #define XTERM_PATCH   415
-#define XTERM_DATE    2026-12-15
+#define XTERM_DATE    2026-12-22
 
 #ifndef __vendorversion__
 #define __vendorversion__ "XTerm"

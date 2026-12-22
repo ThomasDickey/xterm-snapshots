@@ -1,4 +1,4 @@
-# $XTermId: xterm.spec,v 1.227 2026/12/15 21:06:56 tom Exp $
+# $XTermId: xterm.spec,v 1.229 2026/12/22 09:04:08 tom Exp $
 Summary: X terminal emulator (development version)
 %global my_middle xterm
 %global my_suffix -dev
@@ -269,8 +269,8 @@ fi
 
 %changelog
 
-* Tue Dec 15 2026 Thomas E. Dickey
-- testing xterm-dev 415-1
+* Tue Dec 22 2026 Thomas E. Dickey
+- testing xterm-dev 415-4
 
 * Fri Nov 25 2022 Thomas E. Dickey
 - Fedora 37 has no xorg-x11-docs
