@@ -1,4 +1,4 @@
-/* $XTermId: charproc.c,v 1.2157 2026/12/06 23:17:44 tom Exp $ */
+/* $XTermId: charproc.c,v 1.2158 2026/12/21 23:30:45 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -4537,7 +4537,7 @@ doparsing(XtermWidget xw, unsigned c, struct ParseState *sp)
 		    /* This is more complicated than I'd like, but it should
 		     * properly eat all the parameters for unsupported modes.
 		     */
-		    if_OPT_ISO_COLORS(screen, {
+		    if_OPT_ISO_COLOR2(screen, {
 			Boolean extended;
 			if (parse_extended_colors(xw, &value, &item,
 						  &extended)) {
@@ -4575,7 +4575,7 @@ doparsing(XtermWidget xw, unsigned c, struct ParseState *sp)
 		    });
 		    break;
 		case 48:
-		    if_OPT_ISO_COLORS(screen, {
+		    if_OPT_ISO_COLOR2(screen, {
 			Boolean extended;
 			if (parse_extended_colors(xw, &value, &item,
 						  &extended)) {

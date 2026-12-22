@@ -1,4 +1,4 @@
-/* $XTermId: ptyx.h,v 1.1186 2026/12/06 23:16:27 tom Exp $ */
+/* $XTermId: ptyx.h,v 1.1187 2026/12/21 23:33:14 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -1636,10 +1636,14 @@ typedef enum {
 #define if_OPT_AIX_COLORS(screen, code) /* nothing */
 #endif
 
+#define SKIP_SGR	{ item = nparam; }
+
 #if OPT_256_COLORS || OPT_88_COLORS || OPT_ISO_COLORS
 # define if_OPT_ISO_COLORS(screen, code) if (screen->colorMode) code
+# define if_OPT_ISO_COLOR2(screen, code) if (screen->colorMode) code else SKIP_SGR
 #else
 # define if_OPT_ISO_COLORS(screen, code) /* nothing */
+# define if_OPT_ISO_COLOR2(screen, code) SKIP_SGR
 #endif
 
 #if OPT_DIRECT_COLOR

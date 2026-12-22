@@ -30,7 +30,7 @@
  * sale, use or other dealings in this Software without prior written        *
  * authorization.                                                            *
  *****************************************************************************
-  $XTermId: xterm.log.html,v 1.2822 2026/12/21 01:27:06 tom Exp $
+  $XTermId: xterm.log.html,v 1.2823 2026/12/21 23:44:58 tom Exp $
   -->
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN">
 <html>
@@ -1111,6 +1111,10 @@
   <h1><a name="xterm_dev" id="xterm_dev">Development</a></h1>
 
   <ul>
+    <li>modify logic for SGR 38 and 48 to skip the remaining
+    parameters when the <tt>colorMode</tt> resource is disabled
+    (report by "raf").</li>
+
     <li>correct an off-by-one size in xtermIsPrintable to work with
     parser improvements in <a href="#xterm_413">patch #413</a>
     (report/patch by &#1056;&#1086;&#1084;&#1072;&#1085;

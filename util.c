@@ -1,4 +1,4 @@
-/* $XTermId: util.c,v 1.1047 2026/12/17 21:45:44 tom Exp $ */
+/* $XTermId: util.c,v 1.1048 2026/12/21 22:20:18 tom Exp $ */
 
 /*
  * Copyright 1999-2025,2026 by Thomas E. Dickey
@@ -4535,6 +4535,9 @@ drawUnderX11(XTermDraw * params,
     }
 #if OPT_WIDE_CHARS
     if ((attr_flags & ATR_DBL_UNDER)) {
+	IChar *mapped;
+	XChar2b *buffer2;
+
 	myCode = UCS_UNDER2;
 	if (IsXtermMissingChar(screen, myCode, curFont)) {
 	    drawUnderline(params->xw, gc,
@@ -4542,9 +4545,8 @@ drawUnderX11(XTermDraw * params,
 			  underline_len,
 			  font_width,
 			  x, y);
-	} else {
-	    IChar *mapped = BfBuf(IChar);
-	    XChar2b *buffer2 = BfBuf(XChar2b);
+	} else if ((mapped = BfBuf(IChar)) != NULL &&
+		   (buffer2 = BfBuf(XChar2b)) != NULL) {
 	    unsigned dst;
 
 	    for (dst = 0; dst < underline_len; ++dst) {
